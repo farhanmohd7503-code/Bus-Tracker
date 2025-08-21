@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Driver Trip Tracker</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    h2 { margin-bottom: 20px; }
+    button { 
+      display: block; 
+      width: 100%; 
+      margin: 10px 0; 
+      padding: 15px; 
+      font-size: 18px; 
+      border-radius: 8px; 
+      border: none; 
+      background: #1976d2; 
+      color: white; 
+      cursor: pointer; 
+    }
+    button:hover { background: #0d47a1; }
+  </style>
+</head>
+<body>
+  <h2>Driver Trip Tracker</h2>
+  <input id="driverId" type="text" placeholder="Enter Driver Name/ID" style="width:100%;padding:10px;font-size:16px;">
+  <button onclick="startTrip()">Start Trip</button>
+  <button onclick="endTrip()">End Trip</button>
+
+  <script>
+    let trackingInterval = null;
+    let formURL = "https://docs.google.com/forms/u/0/d/1exGAnO0nb_J4aKsMzSZOiA3BH9sL9pR8DSbQdiVgF6Y/formResponse";
+
+    function sendLocation(status) {
+      const driver = document.getElementById("driverId").value;
+      if (!driver) {
+        alert("Please enter Driver Name/ID first");
+        return;
+      }
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(pos) {
+          let lat = pos.coords.latitude;
+          let lng = pos.coords.longitude;
+
+          let data = new FormData();
+          data.append("entry.635267152", driver);  // Driver Name
+          data.append("entry.1486145728", lat);    // Latitude
+          data.append("entry.1020269274", lng);    // Longitude
+          data.append("entry.1380087212", status); // Trip Status
+
+          fetch(formURL, { method: "POST", body: data, mode: "no-cors" });
+          console.log("Location sent: " + status, lat, lng);
+        });
+      }
+    }
+
+    function startTrip() {
+      sendLocation("Start Trip");
+      trackingInterval = setInterval(() => sendLocation("Ongoing"), 30000); // every 30 sec
+      alert("Trip started. Location will be sent automatically every 30 seconds.");
+    }
+
+    function endTrip() {
+      clearInterval(trackingInterval);
+      sendLocation("End Trip");
+      alert("Trip ended. Location tracking stopped.");
+    }
+  </script>
+</body>
+</html>
